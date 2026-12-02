@@ -15,7 +15,7 @@ Front en Angular: [microservicioc7_front](https://github.com/cbarralesp/microser
 
 ## Conexión a la base de datos
 
-Necesitas PostgreSQL (puerto 5432) y pgAdmin. El script se ejecuta en **3 veces**, porque pgAdmin no permite cambiar de base dentro de un script. Cada bloque se ejecuta completo con **F5** y se puede repetir sin errores.
+Necesitas PostgreSQL y pgAdmin. Los servicios se conectan por defecto al puerto **5434** (PostgreSQL en un contenedor Docker, ver más abajo). Si usas un PostgreSQL instalado en Windows en el 5432, define la variable `DB_PORT=5432` en cada servicio. El script se ejecuta en **3 veces**, porque pgAdmin no permite cambiar de base dentro de un script. Cada bloque se ejecuta completo con **F5** y se puede repetir sin errores.
 
 ### 1. Usuarios · Query Tool sobre la base `postgres`
 
@@ -79,8 +79,18 @@ Ya vienen en el `application.yml` de cada servicio. Las tablas las crea **Flyway
 
 | Servicio | URL | Usuario / clave |
 |---|---|---|
-| `producto-service` | `jdbc:postgresql://localhost:5432/producto_db` | `producto` / `producto` |
-| `pedido-service` | `jdbc:postgresql://localhost:5432/pedido_db` | `pedido` / `pedido` |
+| `producto-service` | `jdbc:postgresql://localhost:5434/producto_db` | `producto` / `producto` |
+| `pedido-service` | `jdbc:postgresql://localhost:5434/pedido_db` | `pedido` / `pedido` |
+
+### PostgreSQL en Docker (puerto 5434)
+
+```powershell
+docker run -d --name postgres-tienda -p 5434:5432 -v postgres-tienda-data:/var/lib/postgresql -e POSTGRES_PASSWORD=postgres postgres:18
+```
+
+Luego, en pgAdmin, registra un servidor con host `localhost`, puerto `5434`, usuario `postgres` y clave `postgres`, y ejecuta los pasos 1 a 4 de arriba (en pgAdmin, sobre ese servidor).
+
+Si prefieres un PostgreSQL instalado en Windows (puerto 5432), define `DB_PORT=5432` en **Run → Run Configurations → Environment** de cada servicio.
 
 Son claves solo para el equipo local. En la nube se entregan con las variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`.
 
